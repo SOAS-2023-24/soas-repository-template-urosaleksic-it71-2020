@@ -47,6 +47,15 @@
 			<artifactId>reactor-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<dependency>
+    		<groupId>org.springframework.boot</groupId>
+    			<artifactId>spring-boot-starter-security</artifactId>
+			</dependency>
+			<dependency>
+				<groupId>soas.api</groupId>
+	<artifactId>API</artifactId>
+	<version>1.0.0</version>
+	</dependency>
 	</dependencies>
 	<dependencyManagement>
 		<dependencies>
@@ -57,6 +66,9 @@
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>
+			
+		
+
 		</dependencies>
 	</dependencyManagement>
 
