@@ -30,23 +30,32 @@ public class ApiGatewayAuthentication {
 		http
 		.csrf(csrf -> csrf.disable())
 		.authorizeExchange(exchange -> exchange
-				.pathMatchers("/currency-exchange").permitAll()
-				.pathMatchers("/crypto-exchange").permitAll()
-				.pathMatchers("/trade-service").hasRole("USER")
-				.pathMatchers("/currency-conversion").hasRole("USER")
-				.pathMatchers("/crypto-conversion").hasRole("USER")
-				.pathMatchers(HttpMethod.POST,"/crypto-wallet").hasRole("ADMIN")
-				.pathMatchers(HttpMethod.GET,"/crypto-wallet/**").hasAnyRole("ADMIN", "USER")
-				.pathMatchers(HttpMethod.PUT,"/crypto-wallet").hasRole("ADMIN")
-				.pathMatchers(HttpMethod.POST,"/bank-account").hasRole("ADMIN")
-				.pathMatchers(HttpMethod.GET,"/bank-account/{id}").hasRole("ADMIN")
-				.pathMatchers(HttpMethod.PUT,"/bank-account").hasRole("ADMIN")
-				.pathMatchers(HttpMethod.GET, "/bank-account/user").hasRole("USER")
-				.pathMatchers("/users").hasRole("OWNER")
-				.pathMatchers("/users/admins").hasRole("OWNER")
-				.pathMatchers(HttpMethod.DELETE, "/users/{id}").hasRole("OWNER")
-				.pathMatchers(HttpMethod.POST, "/users/users").hasAnyRole("OWNER", "ADMIN")
-				.pathMatchers(HttpMethod.PUT, "/users/users").hasAnyRole("OWNER", "ADMIN")
+
+.pathMatchers("/currency-exchange").permitAll()
+.pathMatchers("/crypto-exchange").permitAll()
+
+.pathMatchers("/trade-service").hasRole("USER")
+.pathMatchers("/currency-conversion").hasRole("USER")
+.pathMatchers("/crypto-conversion").hasRole("USER")
+
+// CRYPTO WALLET
+.pathMatchers(HttpMethod.POST, "/crypto-wallet").hasRole("ADMIN")
+.pathMatchers(HttpMethod.PUT, "/crypto-wallet").hasRole("ADMIN")
+.pathMatchers(HttpMethod.GET, "/crypto-wallet/**").hasAnyRole("ADMIN", "USER")
+
+// BANK ACCOUNT
+.pathMatchers(HttpMethod.POST, "/bank-account").hasRole("ADMIN")
+.pathMatchers(HttpMethod.PUT, "/bank-account").hasRole("ADMIN")
+.pathMatchers(HttpMethod.GET, "/bank-account/user").hasRole("USER")
+.pathMatchers(HttpMethod.GET, "/bank-account/{id}").hasRole("ADMIN")
+
+// USERS
+.pathMatchers("/users").hasRole("OWNER")
+.pathMatchers("/users/admins").hasRole("OWNER")
+.pathMatchers(HttpMethod.POST, "/users/users").hasAnyRole("OWNER", "ADMIN")
+.pathMatchers(HttpMethod.PUT, "/users/users").hasAnyRole("OWNER", "ADMIN")
+.pathMatchers(HttpMethod.DELETE, "/users/{id}").hasRole("OWNER")
+
 
 				).httpBasic(Customizer.withDefaults());
 		
@@ -59,7 +68,7 @@ public class ApiGatewayAuthentication {
 				//Obratiti paznju prilikom rada sa Dockerom
 				// Bez dockera localhost:8770/users
 				// Za docker users-service:8770/users
-				new RestTemplate().exchange("http://host.docker.internal:8770/users", HttpMethod.GET,
+				new RestTemplate().exchange("http://localhost:8770/users", HttpMethod.GET,
 						null, new ParameterizedTypeReference<List<UserDto>>() {});
 		List<UserDetails> users = new ArrayList<UserDetails>();
 		for(UserDto user : response.getBody()) {

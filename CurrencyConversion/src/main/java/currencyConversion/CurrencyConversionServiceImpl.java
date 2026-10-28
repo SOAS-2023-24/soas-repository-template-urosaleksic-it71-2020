@@ -120,10 +120,17 @@ public class CurrencyConversionServiceImpl implements CurrencyConversionService 
 			return updateAccountResponse;
 		}
 		
-		CurrencyConversionDto responseDto = new CurrencyConversionDto(bankAccount.getAmountRsd(), 
-				bankAccount.getAmountEur(), bankAccount.getAmountUsd(),
-				bankAccount.getAmountChf(), bankAccount.getAmountGbp(),
-				"Uspešno je izvršena razmena " + from + ": " + quantity + " za " + to + ": " + newAmount);
+
+		CurrencyConversionDto responseDto = new CurrencyConversionDto(
+				bankAccount.getAmountRsd(),
+				bankAccount.getAmountEur(),
+				bankAccount.getAmountUsd(),
+				bankAccount.getAmountGbp(),
+				bankAccount.getAmountChf(),
+    "Uspešno je izvršena razmena " + from + ": " + quantity
+        + " za " + to + ": " + newAmount
+				);
+
 		
 		return ResponseEntity.ok(responseDto);
 	}
