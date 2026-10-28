@@ -1,7 +1,5 @@
 package currencyExchange.implementation;
 
-
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
@@ -10,15 +8,15 @@ import api.dto.CurrencyExchangeDto;
 import api.services.CurrencyExchangeService;
 import currencyExchange.model.CurrencyExchangeModel;
 import currencyExchange.repository.CurrencyExchangeRepository;
+import lombok.RequiredArgsConstructor;
 
 @RestController
+@RequiredArgsConstructor
 public class CurrencyExchangeServiceImpl implements CurrencyExchangeService {
 	
-	@Autowired
-	private CurrencyExchangeRepository repo;
+	private final CurrencyExchangeRepository repo;
 	
-	@Autowired
-	private Environment environment;
+	private final Environment environment;
 
 	@Override
 	public ResponseEntity<?> getExchange(String from, String to) {

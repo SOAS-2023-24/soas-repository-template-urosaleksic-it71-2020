@@ -16,8 +16,8 @@ public class NoDataFoundException extends RuntimeException {
 	}
 	
 	private static String fineTuneMessage(String message) {
-		String[] decomposedMessage = message.split("\"");
-		return decomposedMessage[1];
+	
+		return message;
 	}
 
 }

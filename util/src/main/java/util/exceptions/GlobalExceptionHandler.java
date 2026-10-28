@@ -23,4 +23,12 @@ public class GlobalExceptionHandler {
 				new ExceptionModel(HttpStatus.NOT_FOUND, ex.getMessage())
 				);
 	}
+	
+	@ExceptionHandler(EntityFoundException.class)
+	public ResponseEntity<?> handleEntityFoundException(EntityFoundException ex){
+		return ResponseEntity.status(400).body(
+				new ExceptionModel(HttpStatus.BAD_REQUEST,
+						ex.getMessage())
+				);
+	}
 }

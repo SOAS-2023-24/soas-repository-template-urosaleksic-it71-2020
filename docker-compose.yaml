@@ -1,0 +1,126 @@
+version: '3.7'
+
+services:
+    naming-server:
+        image: naming-server:latest
+        mem_limit: 700m
+        ports:
+            - "8761:8761"
+        networks:
+            - currency-network   
+    currency-exchange:
+        image: currency-exchange:latest
+        mem_limit: 700m
+        ports: 
+            - "8000:8000"
+        networks:
+            - currency-network
+        depends_on:
+            - naming-server
+        environment:
+            EUREKA.CLIENT.SERVICE-URL.DEFAULTZONE: http://naming-server:8761/eureka
+    crypto-exchange:
+        image: crypto-exchange:latest
+        mem_limit: 700m
+        ports: 
+            - "8400:8400"
+        networks:
+            - currency-network
+        depends_on:
+            - naming-server
+        environment:
+            SPRING_APPLICATION_JSON: '{"eureka":{"client":{"serviceUrl":{"defaultZone":"http://host.docker.internal:8761/eureka"}}}}'
+    
+    bank-account:
+        image: bank-account-service:latest
+        mem_limit: 700m
+        ports: 
+            - "8200:8200"
+        networks:
+            - currency-network
+        depends_on:
+            - naming-server
+        environment:
+            SPRING_APPLICATION_JSON: '{"eureka":{"client":{"serviceUrl":{"defaultZone":"http://host.docker.internal:8761/eureka"}}}}'
+            
+    crpyto-wallet:
+        image: crypto-wallet:latest
+        mem_limit: 700m
+        ports: 
+            - "8300:8300"
+        networks:
+            - currency-network
+        depends_on:
+            - naming-server
+        environment:
+            SPRING_APPLICATION_JSON: '{"eureka":{"client":{"serviceUrl":{"defaultZone":"http://host.docker.internal:8761/eureka"}}}}'
+              
+    crpyto-conversion:
+        image: crypto-conversion:latest
+        mem_limit: 700m
+        ports: 
+            - "8500:8500"
+        networks:
+            - currency-network
+        depends_on:
+            - naming-server
+        environment:
+            SPRING_APPLICATION_JSON: '{"eureka":{"client":{"serviceUrl":{"defaultZone":"http://host.docker.internal:8761/eureka"}}}}'
+            
+            
+    currency-conversion:
+        image: currency-conversion:latest
+        mem_limit: 700m
+        ports: 
+            - "8100:8100"
+        networks:
+            - currency-network
+        depends_on:
+            - naming-server
+        environment:
+            EUREKA.CLIENT.SERVICE-URL.DEFAULTZONE: http://naming-server:8761/eureka
+            
+    users-service:
+        image: users-service:latest
+        mem_limit: 700m
+        ports: 
+            - "8770:8770"
+        networks:
+            - currency-network
+        depends_on:
+            - naming-server
+        healthcheck:
+            test: ["CMD", "curl", "-f", "http://host.docker.internal:8770/users"]
+            interval: 30s
+            timeout: 30s
+            retries: 5
+        environment:
+            EUREKA.CLIENT.SERVICE-URL.DEFAULTZONE: http://naming-server:8761/eureka
+            
+            
+    api-gateway:
+        image: api-gateway:latest
+        mem_limit: 700m
+        ports: 
+            - "8765:8765"
+        networks:
+            - currency-network
+        depends_on:
+            users-service:
+                condition: service_healthy
+        environment:
+            EUREKA.CLIENT.SERVICE-URL.DEFAULTZONE: http://naming-server:8761/eureka
+    
+    trade-service:
+        image: trade-service:latest
+        mem_limit: 700m
+        ports: 
+            - "8600:8600"
+        networks:
+            - currency-network
+        depends_on:
+            - naming-server
+        environment:
+            SPRING_APPLICATION_JSON: '{"eureka":{"client":{"serviceUrl":{"defaultZone":"http://host.docker.internal:8761/eureka"}}}}'
+networks:
+  currency-network:

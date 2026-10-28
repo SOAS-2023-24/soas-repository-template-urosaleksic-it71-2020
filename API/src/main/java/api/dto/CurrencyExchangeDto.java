@@ -2,6 +2,16 @@ package api.dto;
 
 import java.math.BigDecimal;
 
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class CurrencyExchangeDto {
 
 	private String from;
@@ -9,46 +19,10 @@ public class CurrencyExchangeDto {
 	private BigDecimal exchangeValue;
 	private String instancePort;
 
-	public CurrencyExchangeDto() {
-		super();
-	}
-
 	public CurrencyExchangeDto(String from, String to, BigDecimal exchangeValue) {
 		super();
 		this.from = from;
 		this.to = to;
-		this.exchangeValue = exchangeValue;
-	}
-
-	public String getInstancePort() {
-		return instancePort;
-	}
-
-	public void setInstancePort(String instancePort) {
-		this.instancePort = instancePort;
-	}
-
-	public String getFrom() {
-		return from;
-	}
-
-	public void setFrom(String from) {
-		this.from = from;
-	}
-
-	public String getTo() {
-		return to;
-	}
-
-	public void setTo(String to) {
-		this.to = to;
-	}
-
-	public BigDecimal getExchangeValue() {
-		return exchangeValue;
-	}
-
-	public void setExchangeValue(BigDecimal exchangeValue) {
 		this.exchangeValue = exchangeValue;
 	}
 

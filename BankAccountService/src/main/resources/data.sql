@@ -1,0 +1,2 @@
+insert into bank_account(email,amount_eur,amount_rsd,amount_usd,amount_chf,amount_gbp)
+values('user@uns.ac.rs', 100, 20000, 30, 15, 50), ('milos@uns.ac.rs', 100, 20000, 30, 15, 50), ('uros@uns.ac.rs', 100, 20000, 30, 15, 50);
