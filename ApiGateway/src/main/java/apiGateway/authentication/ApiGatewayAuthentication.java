@@ -64,24 +64,37 @@ public class ApiGatewayAuthentication {
 	
 	@Bean
 	MapReactiveUserDetailsService userDetailsService(BCryptPasswordEncoder encoder) {
-		ResponseEntity<List<UserDto>> response =
-				//Obratiti paznju prilikom rada sa Dockerom
-				// Bez dockera localhost:8770/users
-				// Za docker users-service:8770/users
-				new RestTemplate().exchange("http://localhost:8770/users", HttpMethod.GET,
-						null, new ParameterizedTypeReference<List<UserDto>>() {});
-		List<UserDetails> users = new ArrayList<UserDetails>();
-		for(UserDto user : response.getBody()) {
-			users.add(
-					User.withUsername(user.getEmail())
-					.password(encoder.encode(user.getPassword()))
-					.roles(user.getRole())
-					.build());
-				
-		}
-		
-		return new MapReactiveUserDetailsService(users);
-				
+
+	    // Adresa UsersService-a
+	    // Bez Dockera: http://localhost:8770/users
+	    // Sa Dockerom: http://users-service:8770/users
+
+	    String usersServiceUrl = System.getenv().getOrDefault(
+	        "USERS_SERVICE_URL",
+	        "http://localhost:8770/users"
+	    );
+
+	    ResponseEntity<List<UserDto>> response =
+	        new RestTemplate().exchange(
+	            usersServiceUrl,
+	            HttpMethod.GET,
+	            null,
+	            new ParameterizedTypeReference<List<UserDto>>() {}
+	        );
+
+	    List<UserDetails> users = new ArrayList<UserDetails>();
+
+	    for (UserDto user : response.getBody()) {
+
+	        users.add(
+	            User.withUsername(user.getEmail())
+	                .password(encoder.encode(user.getPassword()))
+	                .roles(user.getRole())
+	                .build()
+	        );
+	    }
+
+	    return new MapReactiveUserDetailsService(users);
 	}
 	
 	@Bean

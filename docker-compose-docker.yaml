@@ -1,0 +1,143 @@
+# Local Docker setup for the SOAS Spring Boot microservices project.
+# Use this file from the repository root after building the Maven JARs.
+# All containers use service names on the same Compose network for discovery.
+
+services:
+  naming-server:
+    build: ./NamingServer
+    image: naming-server:latest
+    mem_limit: 700m
+    ports:
+      - "127.0.0.1:8761:8761"
+    networks:
+      - currency-network
+
+  currency-exchange:
+    build: ./CurrencyExchange
+    image: currency-exchange:latest
+    mem_limit: 700m
+    ports:
+      - "127.0.0.1:8000:8000"
+    networks:
+      - currency-network
+    depends_on:
+      - naming-server
+    environment:
+      SPRING_APPLICATION_JSON: '{"eureka":{"client":{"serviceUrl":{"defaultZone":"http://naming-server:8761/eureka"}}}}'
+
+  crypto-exchange:
+    build: ./CryptoExchange
+    image: crypto-exchange:latest
+    mem_limit: 700m
+    ports:
+      - "127.0.0.1:8400:8400"
+    networks:
+      - currency-network
+    depends_on:
+      - naming-server
+    environment:
+      SPRING_APPLICATION_JSON: '{"eureka":{"client":{"serviceUrl":{"defaultZone":"http://naming-server:8761/eureka"}}}}'
+
+  bank-account:
+    build: ./BankAccountService
+    image: bank-account-service:latest
+    mem_limit: 700m
+    ports:
+      - "127.0.0.1:8200:8200"
+    networks:
+      - currency-network
+    depends_on:
+      - naming-server
+    environment:
+      SPRING_APPLICATION_JSON: '{"eureka":{"client":{"serviceUrl":{"defaultZone":"http://naming-server:8761/eureka"}}}}'
+
+  crypto-wallet:
+    build: ./CryptoWalletService
+    image: crypto-wallet:latest
+    mem_limit: 700m
+    ports:
+      - "127.0.0.1:8300:8300"
+    networks:
+      - currency-network
+    depends_on:
+      - naming-server
+    environment:
+      SPRING_APPLICATION_JSON: '{"eureka":{"client":{"serviceUrl":{"defaultZone":"http://naming-server:8761/eureka"}}}}'
+
+  crypto-conversion:
+    build: ./CryptoConversionService
+    image: crypto-conversion:latest
+    mem_limit: 700m
+    ports:
+      - "127.0.0.1:8500:8500"
+    networks:
+      - currency-network
+    depends_on:
+      - naming-server
+    environment:
+      SPRING_APPLICATION_JSON: '{"eureka":{"client":{"serviceUrl":{"defaultZone":"http://naming-server:8761/eureka"}}}}'
+
+  currency-conversion:
+    build: ./CurrencyConversion
+    image: currency-conversion:latest
+    mem_limit: 700m
+    ports:
+      - "127.0.0.1:8100:8100"
+    networks:
+      - currency-network
+    depends_on:
+      - naming-server
+    environment:
+      SPRING_APPLICATION_JSON: '{"eureka":{"client":{"serviceUrl":{"defaultZone":"http://naming-server:8761/eureka"}}}}'
+
+  users-service:
+    build: ./UsersService
+    image: users-service:latest
+    mem_limit: 700m
+    ports:
+      - "127.0.0.1:8770:8770"
+    networks:
+      - currency-network
+    depends_on:
+      - naming-server
+    environment:
+      SPRING_APPLICATION_JSON: '{"eureka":{"client":{"serviceUrl":{"defaultZone":"http://naming-server:8761/eureka"}}}}'
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8770/users"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+
+  trade-service:
+    build: ./TradeService
+    image: trade-service:latest
+    mem_limit: 700m
+    ports:
+      - "127.0.0.1:8600:8600"
+    networks:
+      - currency-network
+    depends_on:
+      - naming-server
+    environment:
+      SPRING_APPLICATION_JSON: '{"eureka":{"client":{"serviceUrl":{"defaultZone":"http://naming-server:8761/eureka"}}}}'
+
+  api-gateway:
+    build: ./ApiGateway
+    image: api-gateway:latest
+    mem_limit: 700m
+    ports:
+      - "127.0.0.1:8765:8765"
+    networks:
+      - currency-network
+    depends_on:
+      naming-server:
+        condition: service_started
+      users-service:
+        condition: service_healthy
+    environment:
+      SPRING_APPLICATION_JSON: '{"eureka":{"client":{"serviceUrl":{"defaultZone":"http://naming-server:8761/eureka"}}}}'
+      USERS_SERVICE_URL: "http://users-service:8770/users"
+
+networks:
+  currency-network:
